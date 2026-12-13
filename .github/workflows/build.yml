@@ -32,14 +32,14 @@ jobs:
         run: |
           export PATH="/home/runner/work/toolchain/clang/bin:$PATH"
           sed -i "s/^EXTRAVERSION =.*/EXTRAVERSION =/" Makefile
-          make O=out ARCH=arm64 LLVM=1 LLVM_IAS=1 gki_defconfig vendor/parrot_GKI.config
+          make O=out ARCH=arm64 SUBARCH=arm64 CC=clang CROSS_COMPILE=aarch64-linux-gnu- LLVM=1 LLVM_IAS=1 gki_defconfig vendor/parrot_GKI.config
           ./scripts/config --file out/.config             --set-str CONFIG_LOCALVERSION "-RedFox-Kernel-v1.0"             -e CONFIG_TCP_CONG_ADVANCED             -e CONFIG_TCP_CONG_BBR             --set-str CONFIG_DEFAULT_TCP_CONG "bbr"             -e CONFIG_NET_SCH_FQ_CODEL             -e CONFIG_DEFAULT_FQ_CODEL             --set-str CONFIG_DEFAULT_NET_SCH "fq_codel"             -e CONFIG_EROFS_FS             -e CONFIG_EROFS_FS_ZIP             -e CONFIG_ZRAM
-          make O=out ARCH=arm64 LLVM=1 LLVM_IAS=1 olddefconfig
+          make O=out ARCH=arm64 SUBARCH=arm64 CC=clang CROSS_COMPILE=aarch64-linux-gnu- LLVM=1 LLVM_IAS=1 olddefconfig
 
       - name: Compile Kernel Image
         run: |
           export PATH="/home/runner/work/toolchain/clang/bin:$PATH"
-          make -j$(nproc --all) O=out ARCH=arm64 LLVM=1 LLVM_IAS=1 KBUILD_BUILD_USER="RedFox" KBUILD_BUILD_HOST="cuscoi" KCFLAGS="-Wno-error" HOSTCFLAGS="-Wno-error" Image
+          make -j$(nproc --all) O=out ARCH=arm64 SUBARCH=arm64 CC=clang CROSS_COMPILE=aarch64-linux-gnu- LLVM=1 LLVM_IAS=1 KBUILD_BUILD_USER="RedFox" KBUILD_BUILD_HOST="cuscoi" KCFLAGS="-Wno-error" HOSTCFLAGS="-Wno-error" Image
 
       - name: Upload Compiled Kernel Artifact
         uses: actions/upload-artifact@v4
