@@ -19,13 +19,13 @@ jobs:
           sudo swapon /swapfile_lto
           free -h
 
-      - name: Install build dependencies & Clang 17
+      - name: Install build dependencies & Clang 15
         run: |
           sudo apt-get update
-          sudo apt-get install -y bc bison build-essential ccache curl flex git libssl-dev libelf-dev dwarves python3 python-is-python3 zstd lz4 cpio rsync clang-17 lld-17 llvm-17 gcc-aarch64-linux-gnu binutils-aarch64-linux-gnu
+          sudo apt-get install -y bc bison build-essential ccache curl flex git libssl-dev libelf-dev dwarves python3 python-is-python3 zstd lz4 cpio rsync clang-15 lld-15 llvm-15 gcc-aarch64-linux-gnu binutils-aarch64-linux-gnu
           mkdir -p /home/runner/work/toolchain/clang/bin
           for t in clang clang++ ld.lld llvm-ar llvm-nm llvm-objcopy llvm-objdump llvm-readelf llvm-strip llvm-symbolizer llvm-ranlib llvm-size; do
-            ln -sf /usr/bin/${t}-17 /home/runner/work/toolchain/clang/bin/${t}
+            ln -sf /usr/bin/${t}-15 /home/runner/work/toolchain/clang/bin/${t}
           done
 
       - name: Configure Kernel (gki_defconfig + parrot_GKI + RedFox tweaks)
@@ -33,13 +33,13 @@ jobs:
           export PATH="/home/runner/work/toolchain/clang/bin:$PATH"
           sed -i "s/^EXTRAVERSION =.*/EXTRAVERSION =/" Makefile
           make O=out ARCH=arm64 LLVM=1 LLVM_IAS=1 gki_defconfig vendor/parrot_GKI.config
-          ./scripts/config --file out/.config             --set-str CONFIG_LOCALVERSION "-RedFox-cuscoi"             -e CONFIG_TCP_CONG_ADVANCED             -e CONFIG_TCP_CONG_BBR             --set-str CONFIG_DEFAULT_TCP_CONG "bbr"             -e CONFIG_NET_SCH_FQ_CODEL             -e CONFIG_DEFAULT_FQ_CODEL             --set-str CONFIG_DEFAULT_NET_SCH "fq_codel"             -e CONFIG_EROFS_FS             -e CONFIG_EROFS_FS_ZIP             -e CONFIG_ZRAM
+          ./scripts/config --file out/.config             --set-str CONFIG_LOCALVERSION "-RedFox-Kernel-v1.0"             -e CONFIG_TCP_CONG_ADVANCED             -e CONFIG_TCP_CONG_BBR             --set-str CONFIG_DEFAULT_TCP_CONG "bbr"             -e CONFIG_NET_SCH_FQ_CODEL             -e CONFIG_DEFAULT_FQ_CODEL             --set-str CONFIG_DEFAULT_NET_SCH "fq_codel"             -e CONFIG_EROFS_FS             -e CONFIG_EROFS_FS_ZIP             -e CONFIG_ZRAM
           make O=out ARCH=arm64 LLVM=1 LLVM_IAS=1 olddefconfig
 
       - name: Compile Kernel Image
         run: |
           export PATH="/home/runner/work/toolchain/clang/bin:$PATH"
-          make -j$(nproc --all) O=out ARCH=arm64 LLVM=1 LLVM_IAS=1 KCFLAGS="-Wno-error" HOSTCFLAGS="-Wno-error" Image
+          make -j$(nproc --all) O=out ARCH=arm64 LLVM=1 LLVM_IAS=1 KBUILD_BUILD_USER="RedFox" KBUILD_BUILD_HOST="cuscoi" KCFLAGS="-Wno-error" HOSTCFLAGS="-Wno-error" Image
 
       - name: Upload Compiled Kernel Artifact
         uses: actions/upload-artifact@v4
