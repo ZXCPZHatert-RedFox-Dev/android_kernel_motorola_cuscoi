@@ -30,7 +30,7 @@ jobs:
 
       - name: Integrate KernelSU Next
         run: |
-          curl -LSs "https://https://githubusercontent.com" | bash -s next
+          curl -LSs "https://raw.githubusercontent.com/KernelSU-Next/KernelSU-Next/next/kernel/setup.sh" | bash -s next
 
       - name: Configure Kernel (gki_defconfig + parrot_GKI + KernelSU Next + RedFox tweaks)
         run: |
