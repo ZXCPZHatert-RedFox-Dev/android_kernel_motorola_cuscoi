@@ -21,8 +21,7 @@ jobs:
           git clone --depth=1 https://github.com/osm0sis/AnyKernel3.git ak3
           rm -rf ak3/.git ak3/modules ak3/patch ak3/ramdisk
           cp Image ak3/Image
-          printf "%s
-" "properties() { '" "kernel.string=RedFox-Kernel + KernelSU Next for Motorola Edge 50 Fusion (cuscoi)" "do.devicecheck=1" "do.modules=0" "do.systemless=1" "do.cleanup=1" "do.cleanuponabort=0" "device.name1=cuscoi" "device.name2=Motorola Edge 50 Fusion" "'; }" "BLOCK=/dev/block/bootdevice/by-name/boot;" "IS_SLOT_DEVICE=1;" "RAMDISK_COMPRESSION=auto;" "PATCH_VBMETA_FLAG=auto;" ". tools/ak3-core.sh;" "split_boot;" "flash_boot;" > ak3/anykernel.sh
+          echo cHJvcGVydGllcygpIHsgJwprZXJuZWwuc3RyaW5nPVJlZEZveC1LZXJuZWwgKyBLZXJuZWxTVSBOZXh0IGZvciBNb3Rvcm9sYSBFZGdlIDUwIEZ1c2lvbiAoY3VzY29pKQpkby5kZXZpY2VjaGVjaz0xCmRvLm1vZHVsZXM9MApkby5zeXN0ZW1sZXNzPTEKZG8uY2xlYW51cD0xCmRvLmNsZWFudXBvbmFib3J0PTAKZGV2aWNlLm5hbWUxPWN1c2NvaQpkZXZpY2UubmFtZTI9TW90b3JvbGEgRWRnZSA1MCBGdXNpb24KJzsgfQpCTE9DSz0vZGV2L2Jsb2NrL2Jvb3RkZXZpY2UvYnktbmFtZS9ib290OwpJU19TTE9UX0RFVklDRT0xOwpSQU1ESVNLX0NPTVBSRVNTSU9OPWF1dG87ClBBVENIX1ZCTUVUQV9GTEFHPWF1dG87Ci4gdG9vbHMvYWszLWNvcmUuc2g7CnNwbGl0X2Jvb3Q7CmZsYXNoX2Jvb3Q7Cg== | base64 -d > ak3/anykernel.sh
           cd ak3 && zip -r9 ../RedFox-Kernel-KernelSU-Next-cuscoi-AnyKernel3.zip * -x .git README.md *placeholder
       - name: Upload AnyKernel3.zip to Release
         env:
