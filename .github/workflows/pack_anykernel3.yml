@@ -1,6 +1,7 @@
 name: Pack AnyKernel3 Zip (cuscoi)
 on:
   workflow_dispatch:
+  workflow_dispatch:
     inputs:
       release_tag:
         description: "Release tag containing Image"
