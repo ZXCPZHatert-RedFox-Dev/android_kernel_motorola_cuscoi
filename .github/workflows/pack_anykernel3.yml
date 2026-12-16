@@ -15,7 +15,7 @@ jobs:
       - name: Download compiled Image
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh release download "${{ inputs.release_tag }}" --pattern "Image" -D .
+        run: gh release download "${{ inputs.release_tag }}" --repo "${{ github.repository }}" --pattern "Image" -D .
       - name: Configure and Pack AnyKernel3
         run: |
           git clone --depth=1 https://github.com/osm0sis/AnyKernel3.git ak3
@@ -26,4 +26,4 @@ jobs:
       - name: Upload AnyKernel3.zip to Release
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh release upload "${{ inputs.release_tag }}" RedFox-Kernel-KernelSU-Next-cuscoi-AnyKernel3.zip --clobber
+        run: gh release upload "${{ inputs.release_tag }}" RedFox-Kernel-KernelSU-Next-cuscoi-AnyKernel3.zip --repo "${{ github.repository }}" --clobber
