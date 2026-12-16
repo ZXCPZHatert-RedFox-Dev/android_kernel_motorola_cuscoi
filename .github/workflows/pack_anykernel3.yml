@@ -1,49 +1,30 @@
 name: Pack AnyKernel3 Zip (cuscoi)
 on:
   workflow_dispatch:
-  workflow_dispatch:
     inputs:
       release_tag:
-        description: "Release tag containing Image"
+        description: Release tag containing Image
         required: true
-        default: "v1.0.0-beta1"
+        default: v1.0.0-beta1
 permissions:
   contents: write
 jobs:
   pack-ak3:
     runs-on: ubuntu-latest
     steps:
-      - name: Download compiled Image from Release
+      - name: Download compiled Image
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: gh release download "${{ inputs.release_tag }}" --pattern "Image" -D .
-      - name: Configure & Pack AnyKernel3
+      - name: Configure and Pack AnyKernel3
         run: |
           git clone --depth=1 https://github.com/osm0sis/AnyKernel3.git ak3
           rm -rf ak3/.git ak3/modules ak3/patch ak3/ramdisk
           cp Image ak3/Image
-          cat << "EOF" > ak3/anykernel.sh
-          properties() { '
-          kernel.string=RedFox-Kernel + KernelSU Next for Motorola Edge 50 Fusion (cuscoi)
-do.devicecheck=1
-do.modules=0
-do.systemless=1
-do.cleanup=1
-do.cleanuponabort=0
-device.name1=cuscoi
-device.name2=Motorola Edge 50 Fusion
-'; }
-BLOCK=/dev/block/bootdevice/by-name/boot;
-IS_SLOT_DEVICE=1;
-RAMDISK_COMPRESSION=auto;
-PATCH_VBMETA_FLAG=auto;
-. tools/ak3-core.sh;
-split_boot;
-flash_boot;
-EOF
-sed -i "s/^          //" ak3/anykernel.sh
-cd ak3 && zip -r9 ../RedFox-Kernel-KernelSU-Next-cuscoi-AnyKernel3.zip * -x .git README.md *placeholder
-- name: Upload AnyKernel3.zip to Release
-env:
-GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-run: gh release upload "${{ inputs.release_tag }}" RedFox-Kernel-KernelSU-Next-cuscoi-AnyKernel3.zip --clobber
+          printf "%s
+" "properties() { '" "kernel.string=RedFox-Kernel + KernelSU Next for Motorola Edge 50 Fusion (cuscoi)" "do.devicecheck=1" "do.modules=0" "do.systemless=1" "do.cleanup=1" "do.cleanuponabort=0" "device.name1=cuscoi" "device.name2=Motorola Edge 50 Fusion" "'; }" "BLOCK=/dev/block/bootdevice/by-name/boot;" "IS_SLOT_DEVICE=1;" "RAMDISK_COMPRESSION=auto;" "PATCH_VBMETA_FLAG=auto;" ". tools/ak3-core.sh;" "split_boot;" "flash_boot;" > ak3/anykernel.sh
+          cd ak3 && zip -r9 ../RedFox-Kernel-KernelSU-Next-cuscoi-AnyKernel3.zip * -x .git README.md *placeholder
+      - name: Upload AnyKernel3.zip to Release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release upload "${{ inputs.release_tag }}" RedFox-Kernel-KernelSU-Next-cuscoi-AnyKernel3.zip --clobber
